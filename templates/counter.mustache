@@ -1,0 +1,39 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_visitorcounter/counter
+
+    The visitor counter shown at the end of the page content.
+
+    Context variables required for this template:
+    * total - Formatted number of visits in total.
+    * today - Formatted number of visits today.
+    * hiturl - URL of the image that counts this visit, or null if already counted.
+
+    Example context (json):
+    {
+        "total": "12,345",
+        "today": "67",
+        "hiturl": null
+    }
+}}
+<div class="local_visitorcounter text-center text-muted small mt-4">
+    <span>{{#str}}total, local_visitorcounter, {{total}}{{/str}}</span>
+    <span aria-hidden="true">|</span>
+    <span>{{#str}}today, local_visitorcounter, {{today}}{{/str}}</span>
+    {{#hiturl}}<img src="{{hiturl}}" alt="" width="1" height="1">{{/hiturl}}
+</div>
