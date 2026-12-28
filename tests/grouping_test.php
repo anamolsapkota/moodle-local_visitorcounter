@@ -98,7 +98,8 @@ final class grouping_test extends \advanced_testcase {
         [$science, $maths] = [$generator->create_course(), $generator->create_course()];
         [$sam, $alex, $kim] = [$generator->create_user(), $generator->create_user(), $generator->create_user()];
         $suspended = $generator->create_user(['suspended' => 1]);
-        foreach ([$sam, $alex, $suspended] as $user) {
+        $unconfirmed = $generator->create_user(['confirmed' => 0]);
+        foreach ([$sam, $alex, $suspended, $unconfirmed] as $user) {
             cohort_add_member($grade8->id, $user->id);
         }
         cohort_add_member($grade9->id, $sam->id);
@@ -150,6 +151,68 @@ final class grouping_test extends \advanced_testcase {
     }
 
     /**
+     * Different words stay apart, even if the database would call them equal.
+     */
+    public function test_text_keeps_different_words_apart(): void {
+        $this->create_field('text');
+        $course = $this->getDataGenerator()->create_course();
+        $words = ["\u{0915}\u{0915}", "\u{0915}\u{0902}\u{0915}", "\u{0915}\u{0901}\u{0915}", 'Jose', "Jos\u{00E9}"];
+        foreach ($words as $word) {
+            $this->view($this->getDataGenerator()->create_user(['profile_field_text' => $word]), $course);
+        }
+
+        $groups = $this->get_groups('profile_text');
+        foreach ($words as $word) {
+            $this->assertEquals([1, 1, 1], $groups[$word]);
+            $group = course_views::since(time() - DAYSECS)
+                ->for_group(grouping::get('profile_text'), \core_text::strtolower($word));
+            $this->assertSame(1, $group->count_people($course->id));
+        }
+    }
+
+    /**
+     * Someone who may not see a hidden cohort does not get it from the totals kept for someone who may.
+     */
+    public function test_hidden_cohort(): void {
+        $this->enable_all();
+        $generator = $this->getDataGenerator();
+        $category = $generator->create_category();
+        $context = \context_coursecat::instance($category->id);
+        $cohort = $generator->create_cohort(['name' => 'Secret', 'contextid' => $context->id, 'visible' => 0]);
+        cohort_add_member($cohort->id, $generator->create_user()->id);
+        $viewer = $generator->create_user();
+        $roleid = $generator->create_role();
+        role_assign($roleid, $viewer->id, \context_system::instance());
+        assign_capability('moodle/cohort:view', CAP_ALLOW, $roleid, \context_system::instance());
+        assign_capability('moodle/cohort:view', CAP_PROHIBIT, $roleid, $context);
+
+        $views = course_views::since(time() - DAYSECS);
+        $names = fn() => array_column($views->get_groups(grouping::get('cohort'), true), 'name');
+        $this->assertContains('Secret', $names());
+        $this->setUser($viewer);
+        $this->assertNotContains('Secret', $names());
+    }
+
+    /**
+     * The active share is exact, and rounded down.
+     */
+    public function test_percent(): void {
+        global $DB;
+        $this->enable_all();
+        $DB->set_field('user', 'country', 'IN', []);
+        $course = $this->getDataGenerator()->create_course();
+        for ($i = 0; $i < 100; $i++) {
+            $user = $this->getDataGenerator()->create_user(['country' => 'NP']);
+            if ($i < 29) {
+                $this->view($user, $course);
+            }
+        }
+        $this->assertEquals([29], $this->get_groups('field_country', ['percent'])['Nepal']);
+        delete_user($user);
+        $this->assertEquals([29], $this->get_groups('field_country', ['percent'])['Nepal']);
+    }
+
+    /**
      * People who never saved the field have its default value.
      */
     public function test_menu_and_checkbox(): void {
@@ -198,6 +261,7 @@ final class grouping_test extends \advanced_testcase {
         $this->assertSame(0, $group->count_people($draft->id));
 
         $this->setUser($sam);
+        $this->assertArrayNotHasKey($hidden->id, $views->get_groups(grouping::get('category'), true));
         $groups = $views->get_groups(grouping::get('category'), false);
         $this->assertEquals([$category->id], array_keys($groups));
         $this->assertEquals(2, reset($groups)->views);
@@ -217,7 +281,9 @@ final class grouping_test extends \advanced_testcase {
             $generator->create_and_enrol($course, 'student'),
         ];
         $suspended = $generator->create_and_enrol($course, 'student', null, 'manual', 0, 0, ENROL_USER_SUSPENDED);
-        foreach ([$sam, $alex, $suspended, $generator->create_user()] as $user) {
+        $locked = $generator->create_user(['suspended' => 1]);
+        $generator->enrol_user($locked->id, $course->id, 'student');
+        foreach ([$sam, $alex, $suspended, $locked, $generator->create_user()] as $user) {
             cohort_add_member($cohort->id, $user->id);
         }
         $this->view($sam, $course);
@@ -254,7 +320,7 @@ final class grouping_test extends \advanced_testcase {
      */
     public function test_permissions(string $key, ?string $capability): void {
         global $CFG;
-        $CFG->hiddenuserfields = 'city';
+        $CFG->hiddenuserfields = 'country';
         $this->create_field('text');
         $this->create_field('menu', ['param1' => 'A']);
         $this->create_field('checkbox', ['visible' => 0]);
@@ -278,11 +344,12 @@ final class grouping_test extends \advanced_testcase {
     public static function permission_provider(): array {
         return [
             'cohort' => ['cohort', 'moodle/cohort:view'],
+            'cohort manager' => ['cohort', 'moodle/cohort:manage'],
             'category' => ['category', null],
             'institution' => ['field_institution', 'moodle/site:viewuseridentity'],
             'department' => ['field_department', 'moodle/site:viewuseridentity'],
-            'hidden city' => ['field_city', 'moodle/user:viewhiddendetails'],
-            'country' => ['field_country', null],
+            'city' => ['field_city', 'moodle/user:viewalldetails'],
+            'hidden country' => ['field_country', 'moodle/user:viewhiddendetails'],
             'typed field' => ['profile_text', 'moodle/user:viewalldetails'],
             'menu field' => ['profile_menu', null],
             'hidden field' => ['profile_checkbox', 'moodle/user:viewalldetails'],

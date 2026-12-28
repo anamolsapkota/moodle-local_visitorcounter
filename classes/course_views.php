@@ -194,7 +194,7 @@ class course_views {
             $group->name = $names[$key];
             if (!$grouping->has_courses()) {
                 // Rounded down, so that 100% always means everyone.
-                $group->percent = (int) floor($group->active / $group->members * 100);
+                $group->percent = intdiv($group->active * 100, $group->members);
             }
         }
         return $groups;
@@ -208,6 +208,8 @@ class course_views {
      * @return \stdClass[] with courseid, fullname, views, people and lastview
      */
     public function get_courses(bool $includehidden, int $limit = 0): array {
+        global $DB;
+
         [$filter, $params] = $this->get_group_filter('userid', 'courseid');
         $sql = "SELECT v.courseid, c.fullname, v.views, v.people, v.lastview
                   FROM (SELECT courseid, COUNT(id) AS views, COUNT(DISTINCT userid) AS people, MAX(timecreated) AS lastview
@@ -216,7 +218,14 @@ class course_views {
                       GROUP BY courseid) v
                   JOIN {course} c ON c.id = v.courseid" . ($includehidden ? '' : ' AND c.visible = 1') . "
               ORDER BY v.views DESC, v.courseid";
-        return $this->get_totals($sql, $this->params + ['siteid' => SITEID] + $params, $limit);
+        $rows = $this->get_totals($sql, $this->params + ['siteid' => SITEID] + $params, $limit);
+
+        // The totals may be a few minutes old. Leave out courses that were deleted or hidden since then.
+        $courses = $DB->get_records_list('course', 'id', array_keys($rows), '', 'id, visible');
+        return array_filter(
+            $rows,
+            fn($row) => isset($courses[$row->courseid]) && ($includehidden || $courses[$row->courseid]->visible)
+        );
     }
 
     /**
@@ -286,6 +295,7 @@ class course_views {
             "FROM {user} u
              JOIN ($enrolled) e ON e.id = u.id
             WHERE $filter
+                  AND u.suspended = 0
                   AND NOT EXISTS (SELECT 1
                                     FROM {{$this->table}} l
                                    WHERE " . self::WHERE . " AND l.courseid = :courseid AND l.userid = u.id)",

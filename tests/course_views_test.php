@@ -68,6 +68,15 @@ final class course_views_test extends \advanced_testcase {
         $this->assertEquals([$science->id], array_keys($views->get_courses(false)));
         $this->assertCount(2, $views->get_courses(true));
 
+        // Courses that were hidden or deleted while the totals are kept are left out straight away.
+        course_change_visibility($maths->id, true);
+        $this->assertCount(2, $views->get_courses(false));
+        course_change_visibility($maths->id, false);
+        $this->assertCount(1, $views->get_courses(false));
+        $this->assertCount(2, $views->get_courses(true));
+        delete_course($maths->id, false);
+        $this->assertEquals([$science->id], array_keys($views->get_courses(true)));
+
         $people = $views->get_people($science->id, 0, 50);
         $this->assertEqualsCanonicalizing([$sam->id, $alex->id], array_keys($people));
         $this->assertEquals(2, $people[$sam->id]->views);

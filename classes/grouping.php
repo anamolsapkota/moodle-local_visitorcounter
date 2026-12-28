@@ -127,12 +127,15 @@ class grouping {
         if (in_array($key, ['field_institution', 'field_department'])) {
             return has_capability('moodle/site:viewuseridentity', $context);
         }
+        // A value that people type may be theirs alone, so a group could be one person.
+        if ($key === 'field_city' && !has_capability('moodle/user:viewalldetails', $context)) {
+            return false;
+        }
         if (in_array($key, ['field_city', 'field_country'])) {
             return !in_array(substr($key, 6), explode(',', $CFG->hiddenuserfields ?? ''))
                 || has_capability('moodle/user:viewhiddendetails', $context);
         }
         $field = self::get_custom_fields()[$key] ?? null;
-        // A value that people type may be theirs alone, so a group could be one person.
         if ($field && $field->visible == PROFILE_VISIBLE_ALL && $field->datatype !== 'text') {
             return true;
         }
@@ -185,8 +188,13 @@ class grouping {
             $join = '';
         }
         $text = $DB->sql_compare_text('p.value', 255);
+        $groupkey = "LOWER(TRIM($text))";
+        if ($DB->get_dbfamily() === 'mysql') {
+            // Compare the exact characters. Otherwise MySQL treats some different words as equal, for example in Nepali.
+            $groupkey = "CAST($groupkey AS BINARY)";
+        }
         return [
-            "SELECT p.userid, LOWER(TRIM($text)) AS groupkey, TRIM($text) AS label
+            "SELECT p.userid, $groupkey AS groupkey, TRIM($text) AS label
                FROM (SELECT u.id AS userid, $value AS value FROM {user} u $join WHERE $people) p",
             $params,
         ];

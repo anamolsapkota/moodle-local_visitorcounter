@@ -63,8 +63,8 @@ Group people by cohort, institution, department, city, country, or a custom prof
 | `moodle/course:viewparticipants` in the course, as well as the above | Seeing who has not opened that course | Moodle's own default |
 | `moodle/cohort:view` | Grouping by cohort | Moodle's own default |
 | `moodle/site:viewuseridentity` | Grouping by institution or department | Moodle's own default |
-| `moodle/user:viewhiddendetails` | Grouping by city or country, if the site hides them | Moodle's own default |
-| `moodle/user:viewalldetails` | Grouping by a short text field, or by a field that is not visible to everyone | Moodle's own default |
+| `moodle/user:viewhiddendetails` | Grouping by country, or by city as well as the permission below, if the site hides them | Moodle's own default |
+| `moodle/user:viewalldetails` | Grouping by city, by a short text field, or by a field that is not visible to everyone | Moodle's own default |
 
 ## How visits are counted
 
