@@ -22,43 +22,55 @@
     Example context (json):
     {
         "periods": [{"label": "Last 7 days", "url": "#", "active": true}],
+        "dates": "29 November 2026 - 28 December 2026",
         "backurl": "#",
         "logurl": "#",
         "haslogs": true,
         "lognote": "This site keeps logs for 60 days.",
         "haspeople": true,
-        "people": [{"name": "Sam Lee", "url": "#", "views": "12", "lastview": "28/12/26, 14:05"}]
+        "downloadurl": "#",
+        "tabs": [{"label": "Opened (1)", "url": "#", "active": true}],
+        "columns": ["Name", "Email address", "Views", "Last view"],
+        "people": [{"name": "Sam Lee", "url": "#", "identity": ["sam@example.com"], "views": "12", "lastview": "28/12/26, 14:05"}]
     }
 }}
 <div class="local_visitorcounter-report">
-    <p><a href="{{backurl}}">{{#str}}backtoanalytics, local_visitorcounter{{/str}}</a></p>
-    <nav class="btn-group flex-wrap mb-4" aria-label="{{#str}}period, local_visitorcounter{{/str}}">
-        {{#periods}}
-            <a href="{{url}}" class="btn btn-sm {{#active}}btn-primary{{/active}}{{^active}}btn-outline-secondary{{/active}}"{{#active}} aria-current="true"{{/active}}>{{label}}</a>
-        {{/periods}}
+    <p class="local_visitorcounter-controls"><a href="{{backurl}}">{{#str}}backtoanalytics, local_visitorcounter{{/str}}</a></p>
+    {{> local_visitorcounter/report_top }}
+    <nav class="nav nav-pills mb-3" aria-label="{{#str}}people, local_visitorcounter{{/str}}">
+        {{#tabs}}
+            <a href="{{url}}" class="nav-link{{#active}} active{{/active}}"{{#active}} aria-current="true"{{/active}}>{{label}}</a>
+        {{/tabs}}
     </nav>
     <section class="card p-3 mb-4">
         {{^haslogs}}<p class="mb-0">{{#str}}nologs, local_visitorcounter{{/str}}</p>{{/haslogs}}
         {{#haslogs}}
-            <p class="small text-muted">{{lognote}} <a href="{{logurl}}">{{#str}}openlog, local_visitorcounter{{/str}}</a></p>
-            {{^haspeople}}<p class="mb-0">{{#str}}nocourseviews, local_visitorcounter{{/str}}</p>{{/haspeople}}
+            <div class="d-flex flex-wrap justify-content-between align-items-start">
+                <p class="small text-muted">
+                    {{#notopened}}{{#str}}notenrollednote, local_visitorcounter{{/str}}{{/notopened}}
+                    {{lognote}} <a href="{{logurl}}">{{#str}}openlog, local_visitorcounter{{/str}}</a>
+                </p>
+                {{#haspeople}}
+                    <a href="{{downloadurl}}" class="btn btn-sm btn-outline-secondary">{{#str}}downloadcsv, local_visitorcounter{{/str}}</a>
+                {{/haspeople}}
+            </div>
+            {{^haspeople}}<p class="mb-0">{{#str}}nopeople, local_visitorcounter{{/str}}</p>{{/haspeople}}
         {{/haslogs}}
         {{#haspeople}}
             <div class="table-responsive">
                 <table class="table mb-0">
                     <thead>
-                        <tr>
-                            <th scope="col">{{#str}}name{{/str}}</th>
-                            <th scope="col">{{#str}}views, local_visitorcounter{{/str}}</th>
-                            <th scope="col">{{#str}}lastview, local_visitorcounter{{/str}}</th>
-                        </tr>
+                        <tr>{{#columns}}<th scope="col">{{.}}</th>{{/columns}}</tr>
                     </thead>
                     <tbody>
                         {{#people}}
                             <tr>
                                 <th scope="row"><a href="{{url}}">{{name}}</a></th>
-                                <td>{{views}}</td>
-                                <td>{{lastview}}</td>
+                                {{#identity}}<td>{{.}}</td>{{/identity}}
+                                {{^notopened}}
+                                    <td>{{views}}</td>
+                                    <td>{{lastview}}</td>
+                                {{/notopened}}
                             </tr>
                         {{/people}}
                     </tbody>

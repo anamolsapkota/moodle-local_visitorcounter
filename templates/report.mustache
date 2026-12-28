@@ -22,6 +22,14 @@
     Example context (json):
     {
         "periods": [{"label": "Last 7 days", "url": "#", "active": true}],
+        "dates": "29 November 2026 - 28 December 2026",
+        "hasgroupings": true,
+        "groupingname": "Cohort",
+        "groupsdownloadurl": "#",
+        "hasgroups": true,
+        "groups": [
+            {"name": "Grade 8", "url": "#", "members": "400", "active": "312", "percent": 78, "views": "5,120", "lastview": "28/12/26, 14:05"}
+        ],
         "cards": [{"label": "Today", "value": "67", "note": "+12% compared with the previous period"}],
         "chart": "<div>Chart</div>",
         "haslogs": true,
@@ -34,11 +42,8 @@
     }
 }}
 <div class="local_visitorcounter-report">
-    <nav class="btn-group flex-wrap mb-4" aria-label="{{#str}}period, local_visitorcounter{{/str}}">
-        {{#periods}}
-            <a href="{{url}}" class="btn btn-sm {{#active}}btn-primary{{/active}}{{^active}}btn-outline-secondary{{/active}}"{{#active}} aria-current="true"{{/active}}>{{label}}</a>
-        {{/periods}}
-    </nav>
+    {{#backurl}}<p class="local_visitorcounter-controls"><a href="{{backurl}}">{{#str}}backtoanalytics, local_visitorcounter{{/str}}</a></p>{{/backurl}}
+    {{> local_visitorcounter/report_top }}
     <dl class="local_visitorcounter-cards">
         {{#cards}}
             <div class="card">
@@ -49,10 +54,79 @@
         {{/cards}}
     </dl>
 
-    <section class="card p-3 mb-4">
-        <h3 class="h5">{{#str}}visitsperday, local_visitorcounter{{/str}}</h3>
-        {{{chart}}}
-    </section>
+    {{#chart}}
+        <section class="card p-3 mb-4">
+            <h3 class="h5">{{#str}}visitsperday, local_visitorcounter{{/str}}</h3>
+            {{{.}}}
+        </section>
+    {{/chart}}
+
+    {{#hasgroupings}}
+        <section class="card p-3 mb-4" id="local_visitorcounter-groups">
+            <div class="d-flex flex-wrap justify-content-between align-items-start">
+                <h3 class="h5">{{#str}}compare, local_visitorcounter{{/str}}</h3>
+                {{#hasgroups}}
+                    <a href="{{groupsdownloadurl}}" class="btn btn-sm btn-outline-secondary">{{#str}}downloadcsv, local_visitorcounter{{/str}}</a>
+                {{/hasgroups}}
+            </div>
+            <div class="mb-2 local_visitorcounter-controls">{{{groupingselect}}}</div>
+            {{#cansearch}}
+                <form method="get" class="d-flex flex-wrap mb-3 local_visitorcounter-controls">
+                    <input type="hidden" name="days" value="{{days}}">
+                    <input type="hidden" name="groupby" value="{{groupby}}">
+                    <input type="search" name="search" value="{{search}}" class="form-control w-auto" aria-label="{{#str}}searchgroups, local_visitorcounter{{/str}}">
+                    <button type="submit" class="btn btn-secondary">{{#str}}search{{/str}}</button>
+                </form>
+            {{/cansearch}}
+            <p class="small text-muted">
+                {{#groupsofcourses}}{{#str}}compareintrocourses, local_visitorcounter{{/str}}{{/groupsofcourses}}
+                {{^groupsofcourses}}{{#str}}compareintro, local_visitorcounter{{/str}}{{/groupsofcourses}}
+                {{groupsnote}}
+            </p>
+            {{^hasgroups}}<p class="mb-0">{{#str}}nogroups, local_visitorcounter{{/str}}</p>{{/hasgroups}}
+            {{#hasgroups}}
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{groupingname}}</th>
+                                {{#groupsofcourses}}
+                                    <th scope="col">{{#str}}courses, local_visitorcounter{{/str}}</th>
+                                    <th scope="col">{{#str}}people, local_visitorcounter{{/str}}</th>
+                                {{/groupsofcourses}}
+                                {{^groupsofcourses}}
+                                    <th scope="col">{{#str}}members, local_visitorcounter{{/str}}</th>
+                                    <th scope="col">{{#str}}active, local_visitorcounter{{/str}}</th>
+                                {{/groupsofcourses}}
+                                <th scope="col">{{#str}}courseviews, local_visitorcounter{{/str}}</th>
+                                <th scope="col">{{#str}}lastview, local_visitorcounter{{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#groups}}
+                                <tr>
+                                    <th scope="row"><a href="{{url}}">{{name}}</a></th>
+                                    {{#groupsofcourses}}
+                                        <td>{{courses}}</td>
+                                        <td>{{people}}</td>
+                                    {{/groupsofcourses}}
+                                    {{^groupsofcourses}}
+                                        <td>{{members}}</td>
+                                        <td>
+                                            {{active}} ({{percent}}%)
+                                            <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: {{percent}}%"></div></div>
+                                        </td>
+                                    {{/groupsofcourses}}
+                                    <td>{{views}}</td>
+                                    <td>{{lastview}}</td>
+                                </tr>
+                            {{/groups}}
+                        </tbody>
+                    </table>
+                </div>
+            {{/hasgroups}}
+        </section>
+    {{/hasgroupings}}
 
     <section class="card p-3 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-start">

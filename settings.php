@@ -28,22 +28,40 @@ if ($hassiteconfig) {
     $settings = new admin_settingpage('local_visitorcounter', new lang_string('pluginname', 'local_visitorcounter'));
     $ADMIN->add('localplugins', $settings);
 
-    $settings->add(new admin_setting_configtext(
-        'local_visitorcounter/startcount',
-        new lang_string('startcount', 'local_visitorcounter'),
-        new lang_string('startcount_desc', 'local_visitorcounter'),
-        '0',
-        '/^[0-9]{1,12}$/'
-    ));
+    if ($ADMIN->fulltree) {
+        $settings->add(new admin_setting_configtext(
+            'local_visitorcounter/startcount',
+            new lang_string('startcount', 'local_visitorcounter'),
+            new lang_string('startcount_desc', 'local_visitorcounter'),
+            '0',
+            '/^[0-9]{1,12}$/'
+        ));
 
-    $window = new admin_setting_configduration(
-        'local_visitorcounter/window',
-        new lang_string('window', 'local_visitorcounter'),
-        new lang_string('window_desc', 'local_visitorcounter'),
-        2 * HOURSECS
-    );
-    $window->set_min_duration(MINSECS);
-    $settings->add($window);
+        $window = new admin_setting_configduration(
+            'local_visitorcounter/window',
+            new lang_string('window', 'local_visitorcounter'),
+            new lang_string('window_desc', 'local_visitorcounter'),
+            2 * HOURSECS
+        );
+        $window->set_min_duration(MINSECS);
+        $settings->add($window);
+
+        $groupings = \local_visitorcounter\grouping::get_options();
+        $settings->add(new admin_setting_configmulticheckbox(
+            'local_visitorcounter/groupings',
+            new lang_string('groupings', 'local_visitorcounter'),
+            new lang_string('groupings_desc', 'local_visitorcounter'),
+            ['cohort' => 1],
+            $groupings
+        ));
+        $settings->add(new admin_setting_configselect(
+            'local_visitorcounter/defaultgrouping',
+            new lang_string('defaultgrouping', 'local_visitorcounter'),
+            new lang_string('defaultgrouping_desc', 'local_visitorcounter'),
+            'cohort',
+            $groupings
+        ));
+    }
 }
 
 $ADMIN->add('reports', new admin_externalpage(
