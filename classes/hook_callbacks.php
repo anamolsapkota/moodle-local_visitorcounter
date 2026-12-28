@@ -48,10 +48,9 @@ class hook_callbacks {
 
         try {
             $counts = counter::get_counts();
-            $separator = get_string('thousandssep', 'langconfig');
             $hook->add_html($hook->renderer->render_from_template('local_visitorcounter/counter', [
-                'total' => number_format($counts['total'], 0, '', $separator),
-                'today' => number_format($counts['today'], 0, '', $separator),
+                'total' => counter::format_number($counts['total']),
+                'today' => counter::format_number($counts['today']),
                 'hiturl' => counter::is_new_visit() ? (new \moodle_url('/local/visitorcounter/visit.php'))->out(false) : null,
             ]));
         } catch (\moodle_exception $e) {

@@ -1,0 +1,97 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_visitorcounter/report
+
+    The visitor analytics page.
+
+    Example context (json):
+    {
+        "periods": [{"label": "Last 7 days", "url": "#", "active": true}],
+        "cards": [{"label": "Today", "value": "67", "note": "+12% compared with the previous period"}],
+        "chart": "<div>Chart</div>",
+        "haslogs": true,
+        "lognote": "This site keeps logs for 60 days.",
+        "hascourses": true,
+        "downloadurl": "#",
+        "courses": [
+            {"name": "Science", "url": "#", "views": "340", "share": 100, "people": "52", "lastview": "28/12/26, 14:05"}
+        ]
+    }
+}}
+<div class="local_visitorcounter-report">
+    <nav class="btn-group flex-wrap mb-4" aria-label="{{#str}}period, local_visitorcounter{{/str}}">
+        {{#periods}}
+            <a href="{{url}}" class="btn btn-sm {{#active}}btn-primary{{/active}}{{^active}}btn-outline-secondary{{/active}}"{{#active}} aria-current="true"{{/active}}>{{label}}</a>
+        {{/periods}}
+    </nav>
+    <dl class="local_visitorcounter-cards">
+        {{#cards}}
+            <div class="card">
+                <dt class="text-muted">{{label}}</dt>
+                <dd class="local_visitorcounter-value">{{value}}</dd>
+                {{#note}}<dd class="small text-muted">{{note}}</dd>{{/note}}
+            </div>
+        {{/cards}}
+    </dl>
+
+    <section class="card p-3 mb-4">
+        <h3 class="h5">{{#str}}visitsperday, local_visitorcounter{{/str}}</h3>
+        {{{chart}}}
+    </section>
+
+    <section class="card p-3 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start">
+            <h3 class="h5">{{#str}}mostviewed, local_visitorcounter{{/str}}</h3>
+            {{#hascourses}}
+                <a href="{{downloadurl}}" class="btn btn-sm btn-outline-secondary">{{#str}}downloadcsv, local_visitorcounter{{/str}}</a>
+            {{/hascourses}}
+        </div>
+        {{^haslogs}}<p>{{#str}}nologs, local_visitorcounter{{/str}}</p>{{/haslogs}}
+        {{#haslogs}}
+            <p class="small text-muted">{{#str}}coursesintro, local_visitorcounter{{/str}} {{lognote}}</p>
+            {{^hascourses}}<p>{{#str}}nocourseviews, local_visitorcounter{{/str}}</p>{{/hascourses}}
+        {{/haslogs}}
+        {{#hascourses}}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}course{{/str}}</th>
+                            <th scope="col">{{#str}}views, local_visitorcounter{{/str}}</th>
+                            <th scope="col">{{#str}}people, local_visitorcounter{{/str}}</th>
+                            <th scope="col">{{#str}}lastview, local_visitorcounter{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#courses}}
+                            <tr>
+                                <th scope="row">{{#url}}<a href="{{url}}">{{/url}}{{{name}}}{{#url}}</a>{{/url}}</th>
+                                <td>
+                                    {{views}}
+                                    <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: {{share}}%"></div></div>
+                                </td>
+                                <td>{{people}}</td>
+                                <td>{{lastview}}</td>
+                            </tr>
+                        {{/courses}}
+                    </tbody>
+                </table>
+            </div>
+        {{/hascourses}}
+    </section>
+</div>

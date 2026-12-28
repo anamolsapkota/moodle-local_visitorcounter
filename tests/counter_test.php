@@ -59,4 +59,19 @@ final class counter_test extends \advanced_testcase {
         \core_useragent::instance(true, 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
         $this->assertFalse(counter::is_new_visit());
     }
+
+    /**
+     * Daily visits run up to today, with 0 for days without visits.
+     */
+    public function test_get_daily(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $daysago = fn(int $days) => (int) counter::midnight($days)->format('Ymd');
+        $DB->insert_record('local_visitorcounter', ['day' => $daysago(3), 'visits' => 9]);
+        $DB->insert_record('local_visitorcounter', ['day' => $daysago(2), 'visits' => 5]);
+        counter::record();
+
+        $this->assertSame([$daysago(2) => 5, $daysago(1) => 0, $daysago(0) => 1], counter::get_daily(3));
+    }
 }

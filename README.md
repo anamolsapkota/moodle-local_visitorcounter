@@ -1,10 +1,13 @@
 # Visitor counter for Moodle
 
-Shows the total number of visitors and today's visitors at the end of every page, including the login page.
+Shows the number of visitors on every page, including the login page, and gives managers a visitor analytics report.
 
-    Visitors: 12,345 | Today: 67
+- **Counter:** total visitors and today's visitors, in a small badge that follows your theme.
+- **Visitor analytics:** visits per day, the trend against the previous period, the busiest day and the most viewed courses.
+- **Who opened a course:** select a course to see who viewed it, how often and when.
+- **Private by design:** the plugin stores one number per day. It does not store IP addresses, user IDs or any other personal data.
 
-It stores one number per day. It does not store IP addresses, user IDs or any other personal data, and it does not need cron.
+It needs no cron and no external service.
 
 ## Requirements
 
@@ -29,6 +32,19 @@ Site administration > Plugins > Local plugins > Visitor counter
 | Starting count | 0 | Added to the total. Use it to carry over the number from a previous counter. |
 | Count again after | 2 hours | The same browser is counted again only after this much time has passed. |
 
+## Visitor analytics
+
+Site administration > Reports > Visitor analytics
+
+Choose the last 7, 30, 90 or 365 days. The course table can be downloaded as CSV.
+
+Course figures come from Moodle's standard log, so they go back only as far as the site keeps its logs. To change that, go to Site administration > Plugins > Logging > Standard log > Keep logs for. A view is one opening of the course page. Views made with "Log in as" are left out. Hidden courses are listed only for people who may see hidden courses.
+
+| Permission | Allows | Given to |
+|---|---|---|
+| `local/visitorcounter:viewreport` | Seeing the analytics report | Managers |
+| `report/log:view` in the course | Seeing who opened that course | Moodle's own default. Access to the course is also needed, and access to all groups if the course uses separate groups. |
+
 ## How visits are counted
 
 - The page loads a 1x1 image, which adds one visit and sets a cookie named `local_visitorcounter`. The cookie holds no identifier and expires after the "Count again after" time.
@@ -43,7 +59,7 @@ The counter is hidden in popup, embedded, print, secure (quiz) and maintenance l
 
 ## Changing the look
 
-Add CSS for `.local_visitorcounter` in your theme, or override the `local_visitorcounter/counter` template.
+Add CSS for `.local_visitorcounter-badge` in your theme, or override the `local_visitorcounter/counter` template.
 
 ## License
 

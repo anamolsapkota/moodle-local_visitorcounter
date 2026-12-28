@@ -84,11 +84,57 @@ class counter {
     }
 
     /**
+     * Get visits for each of the last days, oldest first, with today last. Days without visits are 0.
+     *
+     * @param int $days number of days, including today
+     * @return int[] visits indexed by day (YYYYMMDD)
+     */
+    public static function get_daily(int $days): array {
+        global $DB;
+
+        $daily = [];
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $daily[(int) self::midnight($i)->format('Ymd')] = 0;
+        }
+        $rows = $DB->get_records_select_menu(
+            'local_visitorcounter',
+            'day >= ? AND day <= ?',
+            [array_key_first($daily), array_key_last($daily)],
+            '',
+            'day, visits'
+        );
+        foreach ($rows as $day => $visits) {
+            $daily[$day] = (int) $visits;
+        }
+        return $daily;
+    }
+
+    /**
+     * Midnight in the site timezone, a number of days ago.
+     *
+     * @param int $daysago
+     * @return \DateTimeImmutable
+     */
+    public static function midnight(int $daysago = 0): \DateTimeImmutable {
+        return new \DateTimeImmutable("today -$daysago days", \core_date::get_server_timezone_object());
+    }
+
+    /**
+     * Format a whole number with the thousands separator of the current language.
+     *
+     * @param int $number
+     * @return string
+     */
+    public static function format_number(int $number): string {
+        return number_format($number, 0, '', get_string('thousandssep', 'langconfig'));
+    }
+
+    /**
      * Today's date in the site timezone, as YYYYMMDD.
      *
      * @return int
      */
     private static function today(): int {
-        return (int) (new \DateTime('now', \core_date::get_server_timezone_object()))->format('Ymd');
+        return (int) self::midnight()->format('Ymd');
     }
 }
