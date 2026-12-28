@@ -80,7 +80,7 @@
                     <tbody>
                         {{#courses}}
                             <tr>
-                                <th scope="row"><a href="{{url}}">{{{name}}}</a></th>
+                                <th scope="row">{{#url}}<a href="{{url}}">{{/url}}{{{name}}}{{#url}}</a>{{/url}}</th>
                                 <td>
                                     {{views}}
                                     <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: {{share}}%"></div></div>

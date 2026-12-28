@@ -37,3 +37,32 @@ Feature: Show the number of visitors
     And ".local_visitorcounter-report canvas" "css_element" should exist
     And I click on "Science" "link" in the ".local_visitorcounter-report" "css_element"
     And I should see "Sam Lee" in the ".local_visitorcounter-report" "css_element"
+
+  Scenario: Someone who may only see the totals is not shown who opened a course
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | sam      | Sam       | Lee      |
+      | viewer   | Val       | Viewer   |
+    And the following "courses" exist:
+      | fullname | shortname |
+      | Science  | SCI       |
+    And the following "course enrolments" exist:
+      | user | course | role    |
+      | sam  | SCI    | student |
+    And the following "roles" exist:
+      | name   | shortname | context_system |
+      | Totals | totals    | 1              |
+    And the following "permission overrides" exist:
+      | capability                      | permission | role   | contextlevel | reference |
+      | local/visitorcounter:viewreport | Allow      | totals | System       |           |
+    And the following "role assigns" exist:
+      | user   | role   | contextlevel | reference |
+      | viewer | totals | System       |           |
+    And the following config values are set as admin:
+      | enabled_stores | logstore_standard | tool_log |
+    And I am on the "SCI" "Course" page logged in as "sam"
+    And I log out
+    When I log in as "viewer"
+    And I visit "/local/visitorcounter/report.php"
+    Then I should see "Science" in the ".local_visitorcounter-report" "css_element"
+    And "Science" "link" should not exist in the ".local_visitorcounter-report" "css_element"

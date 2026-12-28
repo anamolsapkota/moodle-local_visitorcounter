@@ -38,12 +38,12 @@ Site administration > Reports > Visitor analytics
 
 Choose the last 7, 30, 90 or 365 days. The course table can be downloaded as CSV.
 
-Course figures come from Moodle's standard log, so they go back only as far as the site keeps its logs. To change that, go to Site administration > Plugins > Logging > Standard log > Keep logs for. A view is one opening of the course page. Views made with "Log in as" are left out.
+Course figures come from Moodle's standard log, so they go back only as far as the site keeps its logs. To change that, go to Site administration > Plugins > Logging > Standard log > Keep logs for. A view is one opening of the course page. Views made with "Log in as" are left out. Hidden courses are listed only for people who may see hidden courses.
 
 | Permission | Allows | Given to |
 |---|---|---|
 | `local/visitorcounter:viewreport` | Seeing the analytics report | Managers |
-| `report/log:view` in the course | Seeing who opened that course | Moodle's own default |
+| `report/log:view` in the course | Seeing who opened that course | Moodle's own default. Access to the course is also needed, and access to all groups if the course uses separate groups. |
 
 ## How visits are counted
 

@@ -57,11 +57,16 @@ final class course_views_test extends \advanced_testcase {
         $DB->insert_record('logstore_standard_log', ['timecreated' => time() - WEEKSECS] + (array) $row);
 
         $views = course_views::since(time() - DAYSECS);
-        $courses = $views->get_courses();
+        $courses = $views->get_courses(true);
         $this->assertEquals([$science->id, $maths->id], array_keys($courses));
         $this->assertEquals([3, 2], [$courses[$science->id]->views, $courses[$science->id]->people]);
         $this->assertEquals([1, 1], [$courses[$maths->id]->views, $courses[$maths->id]->people]);
-        $this->assertCount(1, $views->get_courses(1));
+        $this->assertCount(1, $views->get_courses(true, 1));
+
+        // Hidden courses are listed only when asked for.
+        course_change_visibility($maths->id, false);
+        $this->assertEquals([$science->id], array_keys($views->get_courses(false)));
+        $this->assertCount(2, $views->get_courses(true));
 
         $people = $views->get_people($science->id, 0, 50);
         $this->assertEqualsCanonicalizing([$sam->id, $alex->id], array_keys($people));
@@ -78,5 +83,49 @@ final class course_views_test extends \advanced_testcase {
         get_log_manager(true);
 
         $this->assertNull(course_views::since(0));
+    }
+
+    /**
+     * Seeing who opened a course needs the log permission, access to the course and access to its groups.
+     *
+     * @dataProvider people_access_provider
+     * @param array $course course settings
+     * @param string[] $capabilities given to the user in the whole site
+     * @param bool $allowed whether the user may see the people
+     */
+    public function test_can_view_people(array $course, array $capabilities, bool $allowed): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course($course);
+        $user = $generator->create_user();
+        $roleid = $generator->create_role();
+        foreach ($capabilities as $capability) {
+            assign_capability($capability, CAP_ALLOW, $roleid, \context_system::instance());
+        }
+        role_assign($roleid, $user->id, \context_system::instance());
+        $this->setUser($user);
+
+        $this->assertSame($allowed, course_views::can_view_people($course));
+    }
+
+    /**
+     * Data for test_can_view_people.
+     *
+     * @return array[]
+     */
+    public static function people_access_provider(): array {
+        $separate = ['groupmode' => SEPARATEGROUPS];
+        return [
+            'log and course access' => [[], ['report/log:view', 'moodle/course:view'], true],
+            'no log permission' => [[], ['moodle/course:view'], false],
+            'no course access' => [[], ['report/log:view'], false],
+            'hidden course' => [['visible' => 0], ['report/log:view', 'moodle/course:view'], false],
+            'separate groups' => [$separate, ['report/log:view', 'moodle/course:view'], false],
+            'separate groups, all groups' => [
+                $separate,
+                ['report/log:view', 'moodle/course:view', 'moodle/site:accessallgroups'],
+                true,
+            ],
+        ];
     }
 }

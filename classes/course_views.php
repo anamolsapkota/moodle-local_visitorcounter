@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-
 namespace local_visitorcounter;
 
 /**
@@ -57,12 +56,27 @@ class course_views {
     }
 
     /**
+     * Whether the current user may see who opened a course. The rules match those of the course log.
+     *
+     * @param \stdClass $course
+     * @return bool
+     */
+    public static function can_view_people(\stdClass $course): bool {
+        $context = \context_course::instance($course->id);
+        return has_capability('report/log:view', $context)
+            && can_access_course($course)
+            && (groups_get_course_groupmode($course) != SEPARATEGROUPS
+                || has_capability('moodle/site:accessallgroups', $context));
+    }
+
+    /**
      * Views, people and last view for each course, most viewed first.
      *
+     * @param bool $includehidden whether to include hidden courses
      * @param int $limit maximum number of courses, 0 for all
      * @return \stdClass[] with courseid, fullname, views, people and lastview
      */
-    public function get_courses(int $limit = 0): array {
+    public function get_courses(bool $includehidden, int $limit = 0): array {
         global $DB;
 
         // This reads the log directly. If it gets slow on a very large site, cache the result.
@@ -71,7 +85,7 @@ class course_views {
                           FROM {{$this->table}}
                          WHERE " . self::WHERE . " AND courseid <> :siteid
                       GROUP BY courseid) v
-                  JOIN {course} c ON c.id = v.courseid
+                  JOIN {course} c ON c.id = v.courseid" . ($includehidden ? '' : ' AND c.visible = 1') . "
               ORDER BY v.views DESC, v.courseid";
         return $DB->get_records_sql($sql, $this->params + ['siteid' => SITEID], 0, $limit);
     }

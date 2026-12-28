@@ -61,10 +61,11 @@ if ($courseviews && $lifetime && $lifetime < $days) {
 }
 
 if ($courseid) {
-    // Names are personal data, so this needs the same permission as the course log.
     $course = get_course($courseid);
     $context = context_course::instance($course->id);
-    require_capability('report/log:view', $context);
+    if (!course_views::can_view_people($course)) {
+        throw new required_capability_exception($context, 'report/log:view', 'nopermissions', '');
+    }
 
     $coursename = format_string($course->fullname, true, ['context' => $context]);
     $PAGE->navbar->add($coursename);
@@ -93,7 +94,8 @@ if ($courseid) {
     die();
 }
 
-$courses = $courseviews ? $courseviews->get_courses($download ? 0 : $topcourses) : [];
+$includehidden = has_capability('moodle/course:viewhiddencourses', context_system::instance());
+$courses = $courseviews ? $courseviews->get_courses($includehidden, $download ? 0 : $topcourses) : [];
 
 if ($download) {
     $columns = [
@@ -160,7 +162,8 @@ $data['chart'] = $OUTPUT->render($chart);
 $mostviews = $courses ? max(1, reset($courses)->views) : 1;
 $data['courses'] = array_values(array_map(fn($course) => [
     'name' => format_string($course->fullname, true, ['context' => context_course::instance($course->courseid)]),
-    'url' => (new moodle_url($url, ['courseid' => $course->courseid]))->out(false),
+    'url' => course_views::can_view_people(get_course($course->courseid))
+        ? (new moodle_url($url, ['courseid' => $course->courseid]))->out(false) : null,
     'views' => counter::format_number($course->views),
     'share' => round($course->views / $mostviews * 100),
     'people' => counter::format_number($course->people),
