@@ -45,3 +45,10 @@ if ($hassiteconfig) {
     $window->set_min_duration(MINSECS);
     $settings->add($window);
 }
+
+$ADMIN->add('reports', new admin_externalpage(
+    'local_visitorcounter_report',
+    new lang_string('analytics', 'local_visitorcounter'),
+    new moodle_url('/local/visitorcounter/report.php'),
+    'local/visitorcounter:viewreport'
+));

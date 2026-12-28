@@ -31,9 +31,11 @@
         "hiturl": null
     }
 }}
-<div class="local_visitorcounter text-center text-muted small mt-4">
-    <span>{{#str}}total, local_visitorcounter, {{total}}{{/str}}</span>
-    <span aria-hidden="true">|</span>
-    <span>{{#str}}today, local_visitorcounter, {{today}}{{/str}}</span>
+<div class="local_visitorcounter">
+    <div class="local_visitorcounter-badge">
+        {{#pix}}i/stats, core{{/pix}}
+        <span>{{#str}}visitors, local_visitorcounter{{/str}} <strong>{{total}}</strong></span>
+        <span class="local_visitorcounter-today">{{#str}}today, local_visitorcounter{{/str}} <strong>{{today}}</strong></span>
+    </div>
     {{#hiturl}}<img src="{{hiturl}}" alt="" width="1" height="1">{{/hiturl}}
 </div>

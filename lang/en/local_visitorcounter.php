@@ -24,11 +24,32 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['alltime'] = 'All time';
+$string['analytics'] = 'Visitor analytics';
+$string['backtoanalytics'] = 'Back to visitor analytics';
+$string['busiestday'] = 'Busiest day';
+$string['coursesintro'] = 'From Moodle\'s own logs. Select a course to see who opened it.';
+$string['downloadcsv'] = 'Download as CSV';
+$string['lastdays'] = 'Last {$a} days';
+$string['lastview'] = 'Last view';
+$string['loglifetimenote'] = 'This site keeps logs for {$a} days, so the course figures do not go back further than that.';
+$string['mostviewed'] = 'Most viewed courses';
+$string['nocourseviews'] = 'No course views in this period.';
+$string['nologs'] = 'Turn on the standard log to see course views.';
+$string['openlog'] = 'Open the full course log';
+$string['people'] = 'People';
+$string['peoplewhoopened'] = 'People who opened {$a}';
+$string['period'] = 'Period';
 $string['pluginname'] = 'Visitor counter';
-$string['privacy:metadata'] = 'The Visitor counter plugin stores daily visit totals only. It does not store any personal data.';
+$string['privacy:metadata'] = 'The Visitor counter plugin stores daily visit totals only. Course figures are read from Moodle\'s logs and are not stored by the plugin.';
 $string['startcount'] = 'Starting count';
 $string['startcount_desc'] = 'Added to the total. Use it to carry over the number from a previous counter.';
-$string['today'] = 'Today: {$a}';
-$string['total'] = 'Visitors: {$a}';
+$string['today'] = 'Today';
+$string['trend'] = '{$a}% compared with the previous period';
+$string['views'] = 'Views';
+$string['visitorcounter:viewreport'] = 'View visitor analytics';
+$string['visitors'] = 'Visitors';
+$string['visits'] = 'Visits';
+$string['visitsperday'] = 'Visits per day';
 $string['window'] = 'Count again after';
 $string['window_desc'] = 'The same browser is counted again only after this much time has passed.';

@@ -1,8 +1,8 @@
 @local @local_visitorcounter
 Feature: Show the number of visitors
   In order to see how much the site is used
-  As a visitor
-  I need the visitor counter on every page
+  As a visitor or a manager
+  I need the visitor counter on every page and the visitor analytics report
 
   @javascript
   Scenario: A browser is counted once, before and after login
@@ -10,7 +10,30 @@ Feature: Show the number of visitors
       | startcount | 1000 | local_visitorcounter |
     When I am on site homepage
     And I am on site homepage
-    Then I should see "Visitors: 1,001" in the ".local_visitorcounter" "css_element"
-    And I should see "Today: 1" in the ".local_visitorcounter" "css_element"
+    Then I should see "Visitors 1,001" in the ".local_visitorcounter" "css_element"
+    And I should see "Today 1" in the ".local_visitorcounter" "css_element"
     And I log in as "admin"
-    And I should see "Visitors: 1,001" in the ".local_visitorcounter" "css_element"
+    And I should see "Visitors 1,001" in the ".local_visitorcounter" "css_element"
+
+  @javascript
+  Scenario: An administrator sees which courses were opened and by whom
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | sam      | Sam       | Lee      |
+    And the following "courses" exist:
+      | fullname | shortname |
+      | Science  | SCI       |
+    And the following "course enrolments" exist:
+      | user | course | role    |
+      | sam  | SCI    | student |
+    And the following config values are set as admin:
+      | enabled_stores | logstore_standard | tool_log |
+    And I am on the "SCI" "Course" page logged in as "sam"
+    And I log out
+    When I log in as "admin"
+    And I navigate to "Reports > Visitor analytics" in site administration
+    And I follow "Last 7 days"
+    Then I should see "Visits per day"
+    And ".local_visitorcounter-report canvas" "css_element" should exist
+    And I click on "Science" "link" in the ".local_visitorcounter-report" "css_element"
+    And I should see "Sam Lee" in the ".local_visitorcounter-report" "css_element"
