@@ -70,6 +70,7 @@ final class course_views_test extends \advanced_testcase {
 
         // Courses that were hidden or deleted while the totals are kept are left out straight away.
         course_change_visibility($maths->id, true);
+        \cache::make('local_visitorcounter', 'totals')->purge();
         $this->assertCount(2, $views->get_courses(false));
         course_change_visibility($maths->id, false);
         $this->assertCount(1, $views->get_courses(false));
