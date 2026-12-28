@@ -1,0 +1,44 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_visitorcounter/report_top
+
+    Period, dates and print button, at the top of each page of the report.
+
+    Example context (json):
+    {
+        "logourl": "",
+        "sitename": "Example School",
+        "groupingname": "Cohort",
+        "groupname": "Grade 8",
+        "dates": "29 November 2026 - 28 December 2026",
+        "periods": [{"label": "Last 30 days", "url": "#", "active": true}]
+    }
+}}
+<div class="local_visitorcounter-brand">{{#logourl}}<img src="{{logourl}}" alt="">{{/logourl}} {{sitename}}</div>
+<p class="text-muted">{{#groupname}}{{groupingname}}: {{groupname}} | {{/groupname}}{{dates}}</p>
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4 local_visitorcounter-controls">
+    <nav class="btn-group flex-wrap" aria-label="{{#str}}period, local_visitorcounter{{/str}}">
+        {{#periods}}
+            <a href="{{url}}" class="btn btn-sm {{#active}}btn-primary{{/active}}{{^active}}btn-outline-secondary{{/active}}"{{#active}} aria-current="true"{{/active}}>{{label}}</a>
+        {{/periods}}
+    </nav>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="local_visitorcounter-print">{{#str}}print, local_visitorcounter{{/str}}</button>
+</div>
+{{#js}}
+    document.getElementById('local_visitorcounter-print').addEventListener('click', () => window.print());
+{{/js}}
