@@ -24,7 +24,6 @@ namespace local_visitorcounter;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_visitorcounter\counter
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(counter::class)]
 final class counter_test extends \advanced_testcase {
     /**
      * Visits accumulate in one row per day and the starting count is added to the total.
