@@ -150,12 +150,11 @@ $data['cards'] = [
     ['label' => get_string('alltime', 'local_visitorcounter'), 'value' => counter::format_number($counts['total'])],
 ];
 
-$chart = new \core\chart_line();
-$chart->set_smooth(true);
+// Bars always start at zero. Moodle ignores the minimum set for a line chart.
+$chart = new \core\chart_bar();
 $chart->add_series(new \core\chart_series(get_string('visits', 'local_visitorcounter'), array_values($current)));
 $chart->set_labels(array_map(fn($day) => $formatday($day, 'strftimedateshort'), array_keys($current)));
 $chart->set_legend_options(['display' => false]);
-$chart->get_yaxis(0, true)->set_min(0);
 $chart->get_yaxis(0, true)->set_stepsize(max(1, (int) ceil($best / 5)));
 $data['chart'] = $OUTPUT->render($chart);
 
