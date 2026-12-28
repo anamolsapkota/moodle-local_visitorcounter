@@ -22,6 +22,7 @@ namespace local_visitorcounter;
  * @package    local_visitorcounter
  * @copyright  2026 Anamol Sapkota
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_visitorcounter\counter
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(counter::class)]
 final class counter_test extends \advanced_testcase {
