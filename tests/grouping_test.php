@@ -140,12 +140,11 @@ final class grouping_test extends \advanced_testcase {
         $course = $generator->create_course();
         $this->view($users[1], $course);
 
-        $groups = $this->get_groups('profile_text');
-        $this->assertEqualsCanonicalizing(['Kathmandu', 'KTM', 'Not set'], array_map(
-            fn($name) => $name === 'KTM' ? $name : ucfirst(trim($name)),
-            array_keys($groups)
-        ));
-        $this->assertEquals([2, 1, 1], reset($groups));
+        // Which spelling is shown depends on the database. The administrator has no value either.
+        $groups = array_change_key_case($this->get_groups('profile_text'));
+        $this->assertEqualsCanonicalizing(['kathmandu', 'ktm', 'not set'], array_keys($groups));
+        $this->assertEquals([2, 1, 1], $groups['kathmandu']);
+        $this->assertEquals([2, 0, 0], $groups['not set']);
         $views = course_views::since(time() - DAYSECS)->for_group(grouping::get('profile_text'), 'kathmandu');
         $this->assertSame(1, $views->count_people($course->id));
     }
