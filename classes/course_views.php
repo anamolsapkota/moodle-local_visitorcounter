@@ -64,7 +64,7 @@ class course_views {
     public static function can_view_people(\stdClass $course): bool {
         $context = \context_course::instance($course->id);
         return has_capability('report/log:view', $context)
-            && can_access_course($course)
+            && can_access_course($course, null, '', true)
             && (groups_get_course_groupmode($course) != SEPARATEGROUPS
                 || has_capability('moodle/site:accessallgroups', $context));
     }

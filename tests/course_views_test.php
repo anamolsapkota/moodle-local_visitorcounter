@@ -109,6 +109,22 @@ final class course_views_test extends \advanced_testcase {
     }
 
     /**
+     * A suspended enrolment does not give access to the people.
+     */
+    public function test_can_view_people_needs_active_enrolment(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $active = $generator->create_and_enrol($course, 'editingteacher');
+        $suspended = $generator->create_and_enrol($course, 'editingteacher', null, 'manual', 0, 0, ENROL_USER_SUSPENDED);
+
+        $this->setUser($active);
+        $this->assertTrue(course_views::can_view_people($course));
+        $this->setUser($suspended);
+        $this->assertFalse(course_views::can_view_people($course));
+    }
+
+    /**
      * Data for test_can_view_people.
      *
      * @return array[]
